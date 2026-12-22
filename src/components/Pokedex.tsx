@@ -117,7 +117,7 @@ const Pokedex: React.FC = () => {
           keyboard
           cssMode
         >
-          {pokemonToShow.map((pokemon, index) => (
+          {pokemonToShow.map((pokemon) => (
             <SwiperSlide
               style={{
                 width: "300px",
@@ -127,10 +127,9 @@ const Pokedex: React.FC = () => {
                 justifyContent: "center",
                 alignItems: "center",
               }}
-              key={index}
+              key={pokemon.id}
             >
               <PokemonCard
-                key={index}
                 name={pokemon.name.english}
                 id={pokemon.id}
                 types={pokemon.type}

@@ -76,7 +76,7 @@ const PokemonCard: React.FC<PokemonCardProps> = (pokemon) => {
             ))}
           </div>
           <img
-            src={`${import.meta.env.BASE_URL}/sprites/${pokemon.id}.png`}
+            src={`${import.meta.env.BASE_URL}sprites/${pokemon.id}.png`}
             alt={pokemon.name}
           />
           <p>

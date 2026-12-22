@@ -84,7 +84,7 @@ https://fchapoulliep.github.io/3dpokedex/
 
 - The Pokémon data is stored in `src/data/pokemons.json`.
 - Each Pokémon has a folder in `public/models`, named after its English name in lower case without spaces, dots, commas or apostrophes (`mrmime`, `farfetchd`), with its model (`.glb`) and its cry (`.mp3`). The two Nidoran are the exception: `nidoranF` and `nidoranM` for the folder and the model, lower case for the cry (`nidoranf.mp3`). GitHub Pages tells upper and lower case apart.
-- Card images are `public/sprites/<id>.png`, and page backgrounds `public/backgrounds/<Type>.png`.
+- Card images are `public/sprites/<id>.png`, and page backgrounds `public/backgrounds/<Type>.webp`.
 - three.js is most of the code, so it comes in a file of its own that the home page fetches once it is on screen (`lazy` in `src/App.tsx`). The viewer keeps the last five models in memory (`src/lib/modelCache.ts`): an older one loads again.
 - A model that cannot load leaves a message on its page (`src/components/ModelErrorBoundary.tsx`), and the rest of the site keeps working.
 - Pokémon live at real paths (`/3dpokedex/25`). GitHub Pages has no fallback for a single-page app, so the build (a small plugin in `vite.config.ts`) writes one HTML file per Pokémon, with its own title, description, share image and canonical URL, plus a `404.html` that loads the app on any other path and a `sitemap.xml` generated from the data. Old `#/25` links are redirected.

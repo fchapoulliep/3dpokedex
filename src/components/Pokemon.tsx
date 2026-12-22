@@ -305,7 +305,7 @@ const Pokemon: React.FC<PokemonProps> = ({ pokemonId }) => {
         pokemon.type[0] === "Normal" && pokemon.type[1]
           ? pokemon.type[1]
           : pokemon.type[0]
-      }.png`
+      }.webp`
     : null;
 
   // A background shows only once fully loaded and decoded, then fades in over

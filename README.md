@@ -31,7 +31,7 @@ The app includes a searchable Pokémon list, type-based filtering, animated 3D m
 
 ## Getting Started
 
-Requires Node.js and npm. The models ship with the repository (about 440 MB), so the first clone takes a while.
+Requires Node.js and npm. The models ship with the repository (about 175 MB) and its history keeps their older, heavier versions, so the first clone takes a while. `git clone --depth 1` skips the history.
 
 ### Install dependencies
 
@@ -84,6 +84,7 @@ https://fchapoulliep.github.io/3dpokedex/
 
 - The Pokémon data is stored in `src/data/pokemons.json`.
 - Each Pokémon has a folder in `public/models`, named after its English name in lower case without spaces, dots, commas or apostrophes (`mrmime`, `farfetchd`), with its model (`.glb`) and its cry (`.mp3`). The two Nidoran are the exception: `nidoranF` and `nidoranM` for the folder and the model, lower case for the cry (`nidoranf.mp3`). GitHub Pages tells upper and lower case apart.
+- The textures inside the models are WebP (the `EXT_texture_webp` glTF extension). three.js reads them without setup, and Blender imports and exports them.
 - Card images are `public/sprites/<id>.png`, and page backgrounds `public/backgrounds/<Type>.webp`.
 - three.js is most of the code, so it comes in a file of its own that the home page fetches once it is on screen (`lazy` in `src/App.tsx`). The viewer keeps the last five models in memory (`src/lib/modelCache.ts`): an older one loads again.
 - A model that cannot load leaves a message on its page (`src/components/ModelErrorBoundary.tsx`), and the rest of the site keeps working.

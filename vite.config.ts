@@ -2,7 +2,8 @@ import { defineConfig, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 import pokemons from './src/data/pokemons.json'
 
-const SITE_URL = 'https://fchapoulliep.github.io/3dpokedex/'
+const BASE = '/3dpokedex/'
+const SITE_URL = `https://fchapoulliep.github.io${BASE}`
 const SITE_NAME = '3D Pokédex'
 
 type Pokemon = (typeof pokemons)[number]
@@ -49,6 +50,12 @@ const githubPagesRoutes = (): Plugin => ({
     const index = String(indexHtml.source)
 
     const unique = [...new Map(pokemons.map((c) => [c.id, c])).values()]
+    // The Pokémon page is a file of its own, which the browser would only
+    // discover once index.js has run: these pages ask for it at once.
+    const page = Object.values(bundle).find((file) => file.type === 'chunk' && file.name === 'PokemonLayout')
+    if (!page) throw new Error('github-pages-routes: PokemonLayout chunk not built')
+    const preload = `<link rel="modulepreload" crossorigin href="${BASE}${page.fileName}">`
+
     for (const c of unique) {
       const meta = pageMeta(c)
       let html = rewrite(index, /<title>[^<]*<\/title>/, () => `<title>${escapeHtml(meta.title)}</title>`)
@@ -60,6 +67,7 @@ const githubPagesRoutes = (): Plugin => ({
       html = setMeta(html, 'og:image', meta.image)
       // The size tags describe the home page image, not the Pokémon sprites.
       html = html.replace(/\s*<meta property="og:image:(width|height)" content="\d+" \/>/g, '')
+      html = html.replace('</head>', `  ${preload}\n  </head>`)
       this.emitFile({ type: 'asset', fileName: `${c.id}.html`, source: html })
     }
 
@@ -87,7 +95,7 @@ const githubPagesRoutes = (): Plugin => ({
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [react(), githubPagesRoutes()],
-  base: '/3dpokedex/',
+  base: BASE,
   // Appended to model and sound URLs: stable within a deploy, so the browser and
   // drei keep a model they already loaded, and new with the next deploy.
   define: { __BUILD_ID__: JSON.stringify(Date.now().toString(36)) },

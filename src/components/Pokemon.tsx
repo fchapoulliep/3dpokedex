@@ -6,6 +6,7 @@ import { useFrame } from "@react-three/fiber";
 import { Canvas } from "@react-three/fiber";
 import { OrbitControls, useGLTF } from "@react-three/drei";
 import pokemonList from "../data/pokemons.json";
+import { keepModel, releaseFromGpu } from "../lib/modelCache";
 import Loader from "./Loader";
 import ModelErrorBoundary from "./ModelErrorBoundary";
 import Onboarding from "./Onboarding";
@@ -114,6 +115,8 @@ const PokemonModel: React.FC<PokemonModelProps> = ({
     };
   }, [animations, mixer, scene]);
 
+  useEffect(() => () => releaseFromGpu(scene), [scene]);
+
   useFrame(({ camera }, delta) => {
     mixer.update(delta);
     // A few frames let the framing settle (centering, scale, camera fit): only
@@ -191,7 +194,7 @@ const PokemonModel: React.FC<PokemonModelProps> = ({
 };
 
 /**
- * Models drawn during this visit. drei keeps them in memory: they show up in
+ * Models already drawn and still in memory (see modelCache.ts): they show up in
  * place at once, without coming forward again.
  */
 const seenModels = new Set<string>();
@@ -276,6 +279,11 @@ const Pokemon: React.FC<PokemonProps> = ({ pokemonId }) => {
   const modelFailed = failedPath === modelPath && !modelDrawn;
   // Decided once per model, before the effect below marks it as seen
   const comesForward = useMemo(() => !seenModels.has(modelPath), [modelPath]);
+
+  useEffect(() => {
+    const evicted = keepModel(modelPath);
+    if (evicted) seenModels.delete(evicted);
+  }, [modelPath]);
 
   useEffect(() => {
     if (modelDrawn || modelFailed) return;

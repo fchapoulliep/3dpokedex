@@ -126,6 +126,25 @@
   color: var(--gb-darkest);
 }
 
+/* The same frame as the first-visit guide */
+.dex-empty {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  box-sizing: border-box;
+  width: max-content;
+  max-width: 80%;
+  margin: 0;
+  padding: 20px 28px;
+  text-align: center;
+  background: var(--ob-box-bg);
+  color: var(--ob-box-text);
+  border: var(--ob-box-border);
+  border-radius: var(--ob-box-radius);
+  box-shadow: var(--ob-box-shadow);
+}
+
 @media screen and (max-width: 768px) {
   #pokedex-container {
     min-height: calc(100vh - 188px);

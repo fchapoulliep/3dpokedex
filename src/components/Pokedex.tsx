@@ -137,6 +137,11 @@ const Pokedex: React.FC = () => {
             </SwiperSlide>
           ))}
         </Swiper>
+        {pokemonToShow.length === 0 && (
+          <p className="dex-empty" role="status">
+            No Pokémon matches this search.
+          </p>
+        )}
       </div>
       <Footer />
       <Onboarding

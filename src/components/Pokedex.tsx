@@ -92,9 +92,10 @@ const Pokedex: React.FC = () => {
             name="pokemon-name"
             type="text"
             placeholder="Search Pokémon"
+            aria-label="Search Pokémon"
             onInput={handleInput}
           />
-          <select name="pokemon-type" onChange={handleTypeChange}>
+          <select name="pokemon-type" aria-label="Type" onChange={handleTypeChange}>
             <option value="">All Types</option>
             {Array.from(
               new Set(pokemonList.flatMap((pokemon) => pokemon.type))

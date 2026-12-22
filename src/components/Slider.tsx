@@ -1,7 +1,7 @@
 /**
  * Importing React and the slider CSS.
  */
-import React, { useEffect } from "react";
+import React from "react";
 import { useParams, Link } from "react-router-dom";
 import "../css/slider.css";
 
@@ -21,15 +21,7 @@ interface SliderProps {
  */
 const Slider: React.FC<SliderProps> = ({ direction }) => {
   const { pokemonId } = useParams<{ pokemonId: string }>();
-  const [newId, setNewId] = React.useState(pokemonId);
-
-  useEffect(() => {
-    if (direction === "left") {
-      setNewId(`${parseInt(pokemonId || "0") - 1}`);
-    } else {
-      setNewId(`${parseInt(pokemonId || "0") + 1}`);
-    }
-  }, [pokemonId]);
+  const newId = parseInt(pokemonId || "0") + (direction === "left" ? -1 : 1);
 
   return (
     <div
@@ -39,6 +31,7 @@ const Slider: React.FC<SliderProps> = ({ direction }) => {
     >
       <Link
         to={`/${newId}`}
+        aria-label={direction === "left" ? "Previous Pokémon" : "Next Pokémon"}
         style={{
           width: "100%",
           height: "100%",
@@ -49,7 +42,7 @@ const Slider: React.FC<SliderProps> = ({ direction }) => {
       >
         <img
           src={direction === "left" ? arrowLeft : arrowRight}
-          alt={`${direction} arrow`}
+          alt=""
         />
       </Link>
     </div>

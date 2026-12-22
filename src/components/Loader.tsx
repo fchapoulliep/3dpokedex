@@ -30,6 +30,8 @@ const Loader: React.FC<LoaderProps> = ({ closing, onClosed }) => {
   return (
     <div
       className={`loader${closing ? " closing" : ""}`}
+      role="status"
+      aria-label="Loading the model"
       onAnimationEnd={(event) => {
         // The Pokeball's own animation bubbles up too: only the loader's fade-out counts.
         if (event.target === event.currentTarget && event.animationName === "loaderOut") {

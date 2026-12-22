@@ -29,6 +29,17 @@
   }
 }
 
+#pokemon-overlay .model-failed {
+  position: absolute;
+  z-index: 1;
+  max-width: 60%;
+  padding: 10px 16px;
+  border-radius: 10px;
+  background-color: rgba(0, 0, 0, 0.6);
+  color: #fff;
+  text-align: center;
+}
+
 #pokemon-overlay .pokemon-description {
   position: absolute;
   left: 0%;

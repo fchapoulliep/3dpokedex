@@ -7,6 +7,7 @@ import { Canvas } from "@react-three/fiber";
 import { OrbitControls, useGLTF } from "@react-three/drei";
 import pokemonList from "../data/pokemons.json";
 import Loader from "./Loader";
+import ModelErrorBoundary from "./ModelErrorBoundary";
 import Onboarding from "./Onboarding";
 import * as THREE from "three";
 import "../css/pokemon.css";
@@ -270,15 +271,17 @@ const Pokemon: React.FC<PokemonProps> = ({ pokemonId }) => {
     "visible" | "closing" | "hidden"
   >("hidden");
   const [drawnPath, setDrawnPath] = React.useState<string | null>(null);
+  const [failedPath, setFailedPath] = React.useState<string | null>(null);
   const modelDrawn = drawnPath === modelPath;
+  const modelFailed = failedPath === modelPath && !modelDrawn;
   // Decided once per model, before the effect below marks it as seen
   const comesForward = useMemo(() => !seenModels.has(modelPath), [modelPath]);
 
   useEffect(() => {
-    if (modelDrawn) return;
+    if (modelDrawn || modelFailed) return;
     const timer = setTimeout(() => setLoaderPhase("visible"), LOADER_DELAY_MS);
     return () => clearTimeout(timer);
-  }, [modelDrawn, modelPath]);
+  }, [modelDrawn, modelFailed, modelPath]);
 
   useEffect(() => {
     if (!modelDrawn) return;
@@ -354,11 +357,16 @@ const Pokemon: React.FC<PokemonProps> = ({ pokemonId }) => {
           }
         />
       ))}
-      {loaderPhase !== "hidden" && (
+      {loaderPhase !== "hidden" && !modelFailed && (
         <Loader
           closing={loaderPhase === "closing"}
           onClosed={() => setLoaderPhase("hidden")}
         />
+      )}
+      {modelFailed && (
+        <p className="model-failed" role="alert">
+          The 3D model of {pokemon.name.english} could not be loaded. Reload the page to try again.
+        </p>
       )}
       {/* On phones the description folds into a bar with the name, opened on demand;
           on wider screens it is always open and the toggle is hidden */}
@@ -409,38 +417,46 @@ const Pokemon: React.FC<PokemonProps> = ({ pokemonId }) => {
         </svg>
       </button>
 
-      <Canvas
-        style={{
-          background: "transparent",
-          // Hidden until the model is in place, then faded in
-          opacity: modelDrawn ? 1 : 0,
-          transition: "opacity 150ms",
-        }}
-        shadows
+      <ModelErrorBoundary
         key={modelPath}
-        camera={{ position: [0, 0, cameraDistance] }}
+        onError={() => {
+          setFailedPath(modelPath);
+          // Forget the failure, so that coming back to this page tries again
+          useGLTF.clear(modelPath);
+        }}
       >
-        <ambientLight intensity={1} />
-        <directionalLight position={[-5, 5, 5]} intensity={2} castShadow />
-        <directionalLight position={[5, 5, -5]} intensity={2} castShadow />
-        <OrbitControls
-          autoRotate
-          target={[0, 0, 0]}
-          minDistance={2.5}
-          maxDistance={8}
-        />
-        {/* A model still loading suspends the scene only: without this boundary,
-            the page itself would wait, and the previous page would stay on screen */}
-        <Suspense fallback={null}>
-          <PokemonModel
-            modelPath={modelPath}
-            id={pokemon.id}
-            verticalOffsetRatio={verticalOffsetRatio}
-            comesForward={comesForward}
-            onReady={() => setDrawnPath(modelPath)}
+        <Canvas
+          style={{
+            background: "transparent",
+            // Hidden until the model is in place, then faded in
+            opacity: modelDrawn ? 1 : 0,
+            transition: "opacity 150ms",
+          }}
+          shadows
+          camera={{ position: [0, 0, cameraDistance] }}
+        >
+          <ambientLight intensity={1} />
+          <directionalLight position={[-5, 5, 5]} intensity={2} castShadow />
+          <directionalLight position={[5, 5, -5]} intensity={2} castShadow />
+          <OrbitControls
+            autoRotate
+            target={[0, 0, 0]}
+            minDistance={2.5}
+            maxDistance={8}
           />
-        </Suspense>
-      </Canvas>
+          {/* A model still loading suspends the scene only: without this boundary,
+              the page itself would wait, and the previous page would stay on screen */}
+          <Suspense fallback={null}>
+            <PokemonModel
+              modelPath={modelPath}
+              id={pokemon.id}
+              verticalOffsetRatio={verticalOffsetRatio}
+              comesForward={comesForward}
+              onReady={() => setDrawnPath(modelPath)}
+            />
+          </Suspense>
+        </Canvas>
+      </ModelErrorBoundary>
       <Onboarding
         step="model"
         ready={modelDrawn}

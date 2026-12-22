@@ -184,7 +184,7 @@ const PokemonModel: React.FC<PokemonModelProps> = ({
         }
       });
     }
-  }, [scene, id]);
+  }, [scene, id, verticalOffsetRatio]);
 
   return (
     <group ref={group}>

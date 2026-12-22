@@ -4,8 +4,6 @@ import React from "react";
 /* Importing Swiper components */
 import { Swiper, SwiperSlide } from "swiper/react";
 import { Navigation, Keyboard } from "swiper/modules";
-import SwiperCore from "swiper/core";
-SwiperCore.use([Keyboard, Navigation]);
 import "swiper/swiper-bundle.css";
 
 /* Importing the CSS file */
@@ -109,6 +107,7 @@ const Pokedex: React.FC = () => {
       </div>
       <div id="pokedex-container">
         <Swiper
+          modules={[Navigation, Keyboard]}
           spaceBetween={30}
           slidesPerView="auto"
           centeredSlides={true}

@@ -449,7 +449,7 @@ const Pokemon: React.FC<PokemonProps> = ({ pokemonId }) => {
           <directionalLight position={[-5, 5, 5]} intensity={2} castShadow />
           <directionalLight position={[5, 5, -5]} intensity={2} castShadow />
           <OrbitControls
-            autoRotate
+            autoRotate={!window.matchMedia("(prefers-reduced-motion: reduce)").matches}
             target={[0, 0, 0]}
             minDistance={2.5}
             maxDistance={8}

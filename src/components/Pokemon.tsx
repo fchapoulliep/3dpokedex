@@ -236,6 +236,8 @@ const Pokemon: React.FC<PokemonProps> = ({ pokemonId }) => {
     ? (POKEMON_VERTICAL_OFFSET[pokemon.id] ?? DEFAULT_VERTICAL_OFFSET)
     : DEFAULT_VERTICAL_OFFSET;
 
+  // The file name is lower case even for the Nidoran, whose models end with F or M
+  // (GitHub Pages tells the two apart).
   // Only for an existing Pokémon: otherwise the browser would fetch models//.mp3.
   const audio = useMemo(
     () =>
@@ -243,7 +245,7 @@ const Pokemon: React.FC<PokemonProps> = ({ pokemonId }) => {
         ? new Audio(
             `${
               import.meta.env.BASE_URL
-            }models/${pokemonName}/${pokemonName}.mp3?v=${__BUILD_ID__}`,
+            }models/${pokemonName}/${pokemonName.toLowerCase()}.mp3?v=${__BUILD_ID__}`,
           )
         : null,
     [pokemonName],
